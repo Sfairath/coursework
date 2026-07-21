@@ -1,3 +1,4 @@
 # ignore
 authorized_key.json
 *.lock.hcl
+.terraform/*
