@@ -2,4 +2,4 @@
 authorized_key.json
 *.lock.hcl
 .terraform/*
-cloud-config.yaml
+*cloud-config.yaml
