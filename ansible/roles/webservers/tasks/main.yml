@@ -1,0 +1,92 @@
+---
+# 1. Установка Node Exporter
+- name: Create temporary directory for Node Exporter
+  tempfile:
+    state: directory
+    prefix: node_exporter_
+  register: temp_dir
+
+- name: Download Node Exporter
+  get_url:
+    url: "https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_version }}/node_exporter-{{ node_exporter_version }}.linux-amd64.tar.gz"
+    dest: "{{ temp_dir.path }}/node_exporter.tar.gz"
+    mode: '0644'
+
+- name: Extract Node Exporter
+  unarchive:
+    src: "{{ temp_dir.path }}/node_exporter.tar.gz"
+    dest: "{{ temp_dir.path }}/"
+    remote_src: yes
+    creates: "{{ temp_dir.path }}/node_exporter-{{ node_exporter_version }}.linux-amd64"
+
+- name: Install Node Exporter binary
+  copy:
+    src: "{{ temp_dir.path }}/node_exporter-{{ node_exporter_version }}.linux-amd64/node_exporter"
+    dest: /usr/local/bin/node_exporter
+    mode: '0755'
+    remote_src: yes
+
+- name: Copy Node Exporter service file
+  copy:
+    src: node_exporter.service
+    dest: /etc/systemd/system/node_exporter.service
+    mode: '0644'
+  notify: restart node_exporter
+
+- name: Start and enable Node Exporter
+  systemd:
+    name: node_exporter
+    state: started
+    enabled: yes
+    daemon_reload: yes
+
+- name: Clean up temporary directory
+  file:
+    path: "{{ temp_dir.path }}"
+    state: absent
+
+# 2. Установка Nginx Log Exporter
+- name: Create temporary directory for Nginx Log Exporter
+  tempfile:
+    state: directory
+    prefix: nginx_log_exporter_
+  register: temp_dir_nginx
+
+- name: Download Nginx Log Exporter
+  get_url:
+    url: "https://github.com/martin-helmich/prometheus-nginxlog-exporter/releases/download/v{{ nginx_log_exporter_version }}/prometheus-nginxlog-exporter_{{ nginx_log_exporter_version }}_linux_amd64.tar.gz"
+    dest: "{{ temp_dir_nginx.path }}/nginx_log_exporter.tar.gz"
+    mode: '0644'
+
+- name: Extract Nginx Log Exporter
+  unarchive:
+    src: "{{ temp_dir_nginx.path }}/nginx_log_exporter.tar.gz"
+    dest: "{{ temp_dir_nginx.path }}/"
+    remote_src: yes
+    creates: "{{ temp_dir_nginx.path }}/prometheus-nginxlog-exporter"
+
+- name: Install Nginx Log Exporter binary
+  copy:
+    src: "{{ temp_dir_nginx.path }}/prometheus-nginxlog-exporter"
+    dest: /usr/local/bin/nginx-log-exporter
+    mode: '0755'
+    remote_src: yes
+
+- name: Copy Nginx Log Exporter service file
+  copy:
+    src: nginx_log_exporter.service
+    dest: /etc/systemd/system/nginx_log_exporter.service
+    mode: '0644'
+  notify: restart nginx_log_exporter
+
+- name: Start and enable Nginx Log Exporter
+  systemd:
+    name: nginx_log_exporter
+    state: started
+    enabled: yes
+    daemon_reload: yes
+
+- name: Clean up temporary directory
+  file:
+    path: "{{ temp_dir_nginx.path }}"
+    state: absent

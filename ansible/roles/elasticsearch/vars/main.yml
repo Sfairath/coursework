@@ -1,0 +1,4 @@
+---
+elasticsearch_version: "8.15.0"
+elasticsearch_port: 9200
+elasticsearch_cluster_name: "logging-cluster"

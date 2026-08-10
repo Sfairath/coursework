@@ -1,0 +1,4 @@
+server.port: {{ kibana_port }}
+server.host: "0.0.0.0"
+server.name: "kibana"
+elasticsearch.hosts: ["http://{{ hostvars[groups['elasticsearch'][0]].ansible_default_ipv4.address }}:9200"]

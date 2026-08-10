@@ -1,0 +1,31 @@
+---
+- name: Configure web servers (Nginx + Exporters)
+  hosts: webservers
+  become: yes
+  roles:
+    - webservers
+    - filebeat
+
+- name: Configure Prometheus
+  hosts: prometheus
+  become: yes
+  roles:
+    - prometheus
+
+- name: Configure Elasticsearch
+  hosts: elasticsearch
+  become: yes
+  roles:
+    - elasticsearch
+
+- name: Configure Grafana
+  hosts: grafana
+  become: yes
+  roles:
+    - grafana
+
+- name: Configure Kibana
+  hosts: kibana
+  become: yes
+  roles:
+    - kibana

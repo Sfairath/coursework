@@ -1,0 +1,26 @@
+#cloud-config
+datasource:
+  Ec2:
+    strict_id: false
+ssh_pwauth: no
+users:
+- name: ubuntu
+  sudo: 'ALL=(ALL) NOPASSWD:ALL'
+  shell: /bin/bash
+  # ssh_authorized_keys:
+  # - ssh-ed25519 key
+write_files:
+  - path: "/usr/local/etc/startup.sh"
+    permissions: "755"
+    content: |
+      #!/bin/bash
+
+      apt update
+      apt install nginx -y
+      systemctl start nginx
+      systemctl enable nginx
+
+      sed -i -- "s/ nginx/ Yandex Cloud - ${HOSTNAME}/" /var/www/html/index.nginx-debian.html
+    defer: true
+runcmd:
+  - ["/usr/local/etc/startup.sh"]

@@ -1,0 +1,7 @@
+[defaults]
+host_key_checking = False
+inventory = inventory.ini
+roles_path = roles
+gathering = smart
+retry_files_enabled = False
+private_key_file = /home/sfairath/.ssh/id_ed25519

@@ -1,0 +1,16 @@
+[Unit]
+Description=Nginx Log Exporter
+After=network.target
+
+[Service]
+User=nobody
+Group=nogroup
+Type=simple
+ExecStart=/usr/local/bin/nginx-log-exporter \
+  --nginx.log-format='$remote_addr - $remote_user [$time_local] "$request" $status $body_bytes_sent "$http_referer" "$http_user_agent"' \
+  --web.listen-address=:4040
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

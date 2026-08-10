@@ -1,0 +1,15 @@
+[Unit]
+Description=Kibana
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=kibana
+Group=kibana
+Type=simple
+ExecStart=/usr/share/kibana/bin/kibana
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

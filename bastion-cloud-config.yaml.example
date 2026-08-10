@@ -1,0 +1,13 @@
+#cloud-config на случай, если установка будет через ansible на бастионе
+ssh_pwauth: no
+users:
+  - name: ubuntu
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - ssh-ed25519 key
+
+runcmd:
+  - apt update
+  - apt install -y ansible python3-pip
+  - pip3 install --upgrade pip

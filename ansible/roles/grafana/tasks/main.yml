@@ -1,0 +1,73 @@
+---
+- name: Create grafana user
+  user:
+    name: grafana
+    system: yes
+    shell: /bin/false
+    create_home: false
+
+- name: Create grafana directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: grafana
+    group: grafana
+    mode: '0755'
+  loop:
+    - /etc/grafana
+    - /var/lib/grafana
+    - /var/log/grafana
+
+- name: Download Grafana
+  get_url:
+    url: "https://dl.grafana.com/oss/release/grafana-{{ grafana_version }}.linux-amd64.tar.gz"
+    dest: /tmp/grafana.tar.gz
+    mode: '0644'
+
+- name: Extract Grafana
+  unarchive:
+    src: /tmp/grafana.tar.gz
+    dest: /tmp/
+    remote_src: yes
+    creates: /tmp/grafana-{{ grafana_version }}
+
+- name: Install Grafana binaries
+  copy:
+    src: "/tmp/grafana-{{ grafana_version }}/bin/{{ item }}"
+    dest: "/usr/local/bin/{{ item }}"
+    mode: '0755'
+    remote_src: yes
+  loop:
+    - grafana-server
+    - grafana-cli
+
+- name: Copy Grafana configuration
+  template:
+    src: grafana.ini.j2
+    dest: /etc/grafana/grafana.ini
+    owner: grafana
+    group: grafana
+    mode: '0644'
+  notify: restart grafana
+
+- name: Copy Grafana service file
+  copy:
+    src: grafana.service
+    dest: /etc/systemd/system/grafana.service
+    mode: '0644'
+  notify: restart grafana
+
+- name: Start and enable Grafana
+  systemd:
+    name: grafana
+    state: started
+    enabled: yes
+    daemon_reload: yes
+
+- name: Clean up
+  file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /tmp/grafana.tar.gz
+    - /tmp/grafana-{{ grafana_version }}
