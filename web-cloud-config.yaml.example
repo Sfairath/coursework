@@ -7,8 +7,8 @@ users:
 - name: ubuntu
   sudo: 'ALL=(ALL) NOPASSWD:ALL'
   shell: /bin/bash
-  # ssh_authorized_keys:
-  # - ssh-ed25519 key
+  ssh_authorized_keys:
+  - ssh-ed25519 key
 write_files:
   - path: "/usr/local/etc/startup.sh"
     permissions: "755"
