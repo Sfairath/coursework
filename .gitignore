@@ -5,3 +5,4 @@ authorized_key.json
 *cloud-config.yaml
 *.tfstate
 *.tfstate.*
+ansible/inventory.ini
