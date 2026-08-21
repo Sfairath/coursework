@@ -13,14 +13,14 @@ locals {
     bastion ansible_host=${local.bastion_ip} ansible_user=ubuntu
 
     [webservers]
-    web-1 ansible_host=${local.web_1_ip} ansible_user=ubuntu ansible_ssh_common_args='-o ProxyJump=ubuntu@${local.bastion_ip}"'
-    web-2 ansible_host=${local.web_2_ip} ansible_user=ubuntu ansible_ssh_common_args='-o ProxyJump=ubuntu@${local.bastion_ip}"'
+    web-1 ansible_host=${local.web_1_ip} ansible_user=ubuntu ansible_ssh_common_args='-o ProxyJump=ubuntu@${local.bastion_ip}'
+    web-2 ansible_host=${local.web_2_ip} ansible_user=ubuntu ansible_ssh_common_args='-o ProxyJump=ubuntu@${local.bastion_ip}'
 
     [prometheus]
-    prometheus ansible_host=${local.prometheus_ip} ansible_user=ubuntu ansible_ssh_common_args='-o ProxyJump=ubuntu@${local.bastion_ip}"'
+    prometheus ansible_host=${local.prometheus_ip} ansible_user=ubuntu ansible_ssh_common_args='-o ProxyJump=ubuntu@${local.bastion_ip}'
 
     [elasticsearch]
-    elasticsearch ansible_host=${local.elasticsearch_ip} ansible_user=ubuntu ansible_ssh_common_args='-o ProxyJump=ubuntu@${local.bastion_ip}"'
+    elasticsearch ansible_host=${local.elasticsearch_ip} ansible_user=ubuntu ansible_ssh_common_args='-o ProxyJump=ubuntu@${local.bastion_ip}'
 
     [grafana]
     grafana ansible_host=${local.grafana_ip} ansible_user=ubuntu
