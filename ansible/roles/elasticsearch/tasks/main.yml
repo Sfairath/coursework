@@ -7,22 +7,57 @@
     state: present
     update_cache: yes
 
-- name: Add Elasticsearch GPG key
-  apt_key:
-    url: https://artifacts.elastic.co/GPG-KEY-elasticsearch
-    state: present
+# - name: Copy Elasticsearch GPG key to server
+#   ansible.builtin.copy:
+#     src: /tmp/elasticsearch.gpg.key
+#     dest: /tmp/elasticsearch.gpg.key
+#     mode: '0644'
 
-- name: Add Elasticsearch repository
-  apt_repository:
-    repo: "deb https://artifacts.elastic.co/packages/8.x/apt stable main"
+# - name: Add Elasticsearch GPG key to apt keyring
+#   ansible.builtin.shell:
+#     cmd: gpg --dearmor -o /usr/share/keyrings/elasticsearch-archive-keyring.gpg /tmp/elasticsearch.gpg.key
+#     creates: /usr/share/keyrings/elasticsearch-archive-keyring.gpg
+
+# - name: Remove temporary GPG key file
+#   ansible.builtin.file:
+#     path: /tmp/elasticsearch.gpg.key
+#     state: absent
+
+# - name: Copy Elasticsearch package to server
+#   ansible.builtin.copy:
+#     src: /tmp/elasticsearch-9.5.2-amd64.deb
+#     dest: /tmp/elasticsearch-9.5.2-amd64.deb
+#     mode: '0644'
+
+# - name: Install Elasticsearch from local package
+#   ansible.builtin.apt:
+#     deb: /tmp/elasticsearch-9.5.2-amd64.deb
+#     state: present
+
+# - name: Remove temporary Elasticsearch package
+#   ansible.builtin.file:
+#     path: /tmp/elasticsearch-9.5.2-amd64.deb
+#     state: absent
+
+
+- name: Download Elasticsearch GPG key
+  ansible.builtin.get_url:
+    url: https://artifacts.elastic.co/GPG-KEY-elasticsearch
+    dest: /usr/share/keyrings/elasticsearch-archive-keyring.gpg
+    mode: '0644'
+    force: yes
+
+- name: Add Elasticsearch repository (Yandex mirror)
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/elasticsearch-archive-keyring.gpg] https://mirror.yandex.ru/mirrors/elastic/8/ stable main"
     state: present
-    filename: elasticsearch
+    filename: elastic-8.x
+    update_cache: yes
 
 - name: Install Elasticsearch
-  apt:
+  ansible.builtin.apt:
     name: elasticsearch
     state: present
-    update_cache: yes
 
 - name: Copy Elasticsearch configuration
   template:

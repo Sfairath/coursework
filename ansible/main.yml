@@ -1,4 +1,10 @@
 ---
+# Собираем информацию о хостах перед выполнением
+- name: Gather facts for all hosts
+  hosts: all
+  gather_facts: yes
+  tasks: []
+
 - name: Configure web servers (Nginx + Exporters)
   hosts: webservers
   become: yes

@@ -1,4 +1,4 @@
 ---
-elasticsearch_version: "8.15.0"
+# elasticsearch_version: "9.5.2"
 elasticsearch_port: 9200
 elasticsearch_cluster_name: "logging-cluster"

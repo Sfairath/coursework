@@ -9,19 +9,21 @@
 - name: Add Elasticsearch GPG key
   apt_key:
     url: https://artifacts.elastic.co/GPG-KEY-elasticsearch
-    state: present
+    dest: /usr/share/keyrings/elasticsearch-archive-keyring.gpg
+    mode: '0644'
+    force: yes
 
-- name: Add Elasticsearch repository
+- name: Add Elasticsearch repository (Yandex mirror)
   apt_repository:
-    repo: "deb https://artifacts.elastic.co/packages/8.x/apt stable main"
+    repo: "deb [signed-by=/usr/share/keyrings/elasticsearch-archive-keyring.gpg] https://mirror.yandex.ru/mirrors/elastic/8/ stable main"
     state: present
-    filename: elasticsearch
+    filename: elastic-8.x
+    update_cache: yes
 
 - name: Install Kibana
   apt:
     name: kibana
     state: present
-    update_cache: yes
 
 - name: Copy Kibana configuration
   template:

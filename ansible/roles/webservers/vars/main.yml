@@ -1,6 +1,6 @@
 ---
-node_exporter_version: "1.10.2"
-nginx_log_exporter_version: "1.10.0"
+node_exporter_version: "1.12.1"
+nginx_log_exporter_version: "1.11.0"
 node_exporter_port: 9100
 nginx_log_exporter_port: 4040
 nginx_port: 80

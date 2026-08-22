@@ -6,11 +6,10 @@
     prefix: node_exporter_
   register: temp_dir
 
-- name: Download Node Exporter
-  get_url:
-    url: "https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_version }}/node_exporter-{{ node_exporter_version }}.linux-amd64.tar.gz"
+- name: Copy Node Exporter to server
+  ansible.builtin.copy:
+    src: /tmp/node_exporter.tar.gz
     dest: "{{ temp_dir.path }}/node_exporter.tar.gz"
-    mode: '0644'
 
 - name: Extract Node Exporter
   unarchive:
@@ -52,11 +51,10 @@
     prefix: nginx_log_exporter_
   register: temp_dir_nginx
 
-- name: Download Nginx Log Exporter
-  get_url:
-    url: "https://github.com/martin-helmich/prometheus-nginxlog-exporter/releases/download/v{{ nginx_log_exporter_version }}/prometheus-nginxlog-exporter_{{ nginx_log_exporter_version }}_linux_amd64.tar.gz"
+- name: Copy Nginx Log Exporter to server
+  ansible.builtin.copy:
+    src: /tmp/nginx_log_exporter.tar.gz
     dest: "{{ temp_dir_nginx.path }}/nginx_log_exporter.tar.gz"
-    mode: '0644'
 
 - name: Extract Nginx Log Exporter
   unarchive:

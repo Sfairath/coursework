@@ -1,37 +1,66 @@
 ---
-- name: Add Elasticsearch GPG key
-  apt_key:
-    url: https://artifacts.elastic.co/GPG-KEY-elasticsearch
-    state: present
+# - name: Copy Elasticsearch GPG key to server
+#   ansible.builtin.copy:
+#     src: /tmp/elasticsearch.gpg.key
+#     dest: /tmp/elasticsearch.gpg.key
+#     mode: '0644'
 
-- name: Add Elastic repository
-  apt_repository:
-    repo: "deb https://artifacts.elastic.co/packages/8.x/apt stable main"
+# - name: Add Elasticsearch GPG key to apt keyring
+#   ansible.builtin.shell:
+#     cmd: gpg --dearmor -o /usr/share/keyrings/elasticsearch-archive-keyring.gpg /tmp/elasticsearch.gpg.key
+#     creates: /usr/share/keyrings/elasticsearch-archive-keyring.gpg
+
+# - name: Remove temporary GPG key file
+#   ansible.builtin.file:
+#     path: /tmp/elasticsearch.gpg.key
+#     state: absent
+
+# - name: Copy Filebeat package to server
+#   ansible.builtin.copy:
+#     src: /tmp/filebeat-8.9.2-amd64.deb
+#     dest: /tmp/filebeat-8.9.2-amd64.deb
+#     mode: '0644'
+
+# - name: Install Filebeat from local package
+#   ansible.builtin.apt:
+#     deb: /tmp/filebeat-8.9.2-amd64.deb
+#     state: present
+
+# - name: Remove temporary Filebeat package
+#   ansible.builtin.file:
+#     path: /tmp/filebeat-8.9.2-amd64.deb
+#     state: absent
+
+- name: Download Elasticsearch GPG key
+  ansible.builtin.get_url:
+    url: https://artifacts.elastic.co/GPG-KEY-elasticsearch
+    dest: /usr/share/keyrings/elasticsearch-archive-keyring.gpg
+    mode: '0644'
+    force: yes
+
+- name: Add Elasticsearch repository (Yandex mirror)
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/elasticsearch-archive-keyring.gpg] https://mirror.yandex.ru/mirrors/elastic/8/ stable main"
     state: present
     filename: elastic-8.x
-
-- name: Install Filebeat
-  apt:
-    name: filebeat
-    state: present
     update_cache: yes
 
-- name: Copy Filebeat service file
-  copy:
-    src: filebeat.service
-    dest: /etc/systemd/system/filebeat.service
-    mode: '0644'
-  notify: restart filebeat
+- name: Install Filebeat
+  ansible.builtin.apt:
+    name: filebeat
+    state: present
 
 - name: Copy Filebeat configuration
-  template:
+  ansible.builtin.template:
     src: filebeat.yml.j2
     dest: /etc/filebeat/filebeat.yml
+    owner: root
+    group: root
     mode: '0644'
   notify: restart filebeat
 
-- name: Start and enable Filebeat
-  systemd:
+- name: Enable and start Filebeat
+  ansible.builtin.systemd:
     name: filebeat
     state: started
     enabled: yes
